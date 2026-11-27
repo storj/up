@@ -32,15 +32,20 @@ type ConsoleEndpoint struct {
 	cookieName string
 	email      string
 	token      string
+	authToken  string
 }
 
 // NewConsoleEndpoints creates a new client which connects to running web console.
-func NewConsoleEndpoints(address string, email string) *ConsoleEndpoint {
+// authToken, if set, must match the satellite's console.auth-token, which guards
+// the registration token endpoint. Without it, a refused request signs up
+// without a token.
+func NewConsoleEndpoints(address, email, authToken string) *ConsoleEndpoint {
 	return &ConsoleEndpoint{
 		client:     http.DefaultClient,
 		base:       "http://" + address,
 		cookieName: "_tokenKey",
 		email:      email,
+		authToken:  authToken,
 	}
 }
 
@@ -48,10 +53,10 @@ func NewConsoleEndpoints(address string, email string) *ConsoleEndpoint {
 func (ce *ConsoleEndpoint) Login(ctx context.Context) (err error) {
 	ce.token, err = ce.tryLogin(ctx, ce.email)
 	if err != nil {
-		_ = ce.tryCreateAndActivateUser(ctx, ce.email)
+		createErr := ce.tryCreateAndActivateUser(ctx, ce.email)
 		ce.token, err = ce.tryLogin(ctx, ce.email)
 		if err != nil {
-			return errs.Wrap(err)
+			return errs.Combine(createErr, errs.Wrap(err))
 		}
 	}
 	return nil
@@ -135,6 +140,9 @@ func (ce *ConsoleEndpoint) createRegistrationToken(ctx context.Context) (string,
 	if err != nil {
 		return "", errs.Wrap(err)
 	}
+	if ce.authToken != "" {
+		request.Header.Set("Authorization", ce.authToken)
+	}
 
 	resp, err := ce.client.Do(request)
 	if err != nil {
@@ -143,6 +151,10 @@ func (ce *ConsoleEndpoint) createRegistrationToken(ctx context.Context) (string,
 	defer func() { err = errs.Combine(err, resp.Body.Close()) }()
 
 	if resp.StatusCode == http.StatusUnauthorized {
+		if ce.authToken != "" {
+			return "", errs.New("registration token refused: the console auth token must match the satellite's console.auth-token (%q)",
+				tryReadLine(resp.Body))
+		}
 		// Satellites since storj.io/storj 991e30f22 close this endpoint when
 		// console.auth-token is not set, as in the recipes. With open
 		// registration, as in the recipes, signing up needs no token.

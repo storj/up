@@ -9,9 +9,12 @@ import (
 	"encoding/base32"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -22,6 +25,7 @@ import (
 
 	"storj.io/common/uuid"
 	pkg "storj.io/storj-up/pkg"
+	"storj.io/storj-up/pkg/common"
 	"storj.io/storj/web/satellite/wasm/consolewasm"
 )
 
@@ -42,9 +46,10 @@ var (
 	s3      bool
 	persist bool
 
-	satelliteHost   string
-	consoleHost     string
-	authServiceHost string
+	satelliteHost    string
+	consoleHost      string
+	consoleAuthToken string
+	authServiceHost  string
 
 	credentials Credentials
 )
@@ -79,6 +84,12 @@ func credentialsCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			_, err := os.Stat(filename)
 			if err != nil || persist {
+				if consoleAuthToken == "" {
+					consoleAuthToken, err = consoleAuthTokenFromCompose(rootDir)
+					if err != nil {
+						return err
+					}
+				}
 				err = executeWithRetry(context.Background(), generateCredentials)
 				if err != nil {
 					return err
@@ -118,6 +129,7 @@ func credentialsCmd() *cobra.Command {
 	pflags.StringVarP(&credentials.StorjUser, "email", "m", "test@storj.io", "The email of the test user to use/create")
 	pflags.StringVarP(&satelliteHost, "satellite", "s", "localhost:7777", "The host and port of of the satellite api to connect. Defaults to localhost or STORJ_DOCKER_HOST if set.")
 	pflags.StringVarP(&consoleHost, "console", "c", "localhost:10000", "The host and port of of the satellite api console to connect. Defaults to localhost or STORJ_DOCKER_HOST if set.")
+	pflags.StringVar(&consoleAuthToken, "console-auth-token", os.Getenv("STORJ_CONSOLE_AUTH_TOKEN"), "The satellite's console.auth-token, needed to create the test user. Defaults to STORJ_CONSOLE_AUTH_TOKEN, which the satellite-api container sets, or else satellite-api's setting in the project's docker-compose.yaml.")
 	pflags.StringVarP(&authServiceHost, "authservice", "a", "http://localhost:8888", "Host of the auth service. Defaults to localhost or STORJ_DOCKER_HOST if set.")
 	pflags.BoolVarP(&export, "export", "e", false, "Turn it off to get bash compatible output with export statements.")
 	pflags.BoolVarP(&s3, "s3", "", false, "Register S3 credentials with authservice. IMPORTANT: Proper registration requires this command to be executed INSIDE containers.")
@@ -184,7 +196,7 @@ func generateCredentials(ctx context.Context) error {
 		return errs.Wrap(err)
 	}
 
-	consoleEndpoint := pkg.NewConsoleEndpoints(consoleHost, credentials.StorjUser)
+	consoleEndpoint := pkg.NewConsoleEndpoints(consoleHost, credentials.StorjUser, consoleAuthToken)
 	err = consoleEndpoint.Login(ctx)
 	if err != nil {
 		return errs.Wrap(err)
@@ -222,6 +234,27 @@ func generateCredentials(ctx context.Context) error {
 	}
 
 	return err
+}
+
+// consoleAuthTokenFromCompose returns satellite-api's STORJ_CONSOLE_AUTH_TOKEN from the
+// docker-compose.yaml in dir, or the current directory if dir is empty. That's where the
+// token is when credentials runs on the host. It returns "" if there's no compose file or
+// it doesn't set the token, as with one generated before the recipe set it.
+func consoleAuthTokenFromCompose(dir string) (string, error) {
+	if dir == "" {
+		dir = "."
+	}
+	if _, err := os.Stat(filepath.Join(dir, common.ComposeFileName)); errors.Is(err, fs.ErrNotExist) {
+		return "", nil
+	}
+	project, err := common.LoadComposeFromFile(dir, common.ComposeFileName)
+	if err != nil {
+		return "", errs.Wrap(err)
+	}
+	if token := project.Services["satellite-api"].Environment["STORJ_CONSOLE_AUTH_TOKEN"]; token != nil {
+		return *token, nil
+	}
+	return "", nil
 }
 
 func registerS3Credentials(ctx context.Context) error {
