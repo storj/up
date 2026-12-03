@@ -142,6 +142,12 @@ func (ce *ConsoleEndpoint) createRegistrationToken(ctx context.Context) (string,
 	}
 	defer func() { err = errs.Combine(err, resp.Body.Close()) }()
 
+	if resp.StatusCode == http.StatusUnauthorized {
+		// Satellites since storj.io/storj 991e30f22 close this endpoint when
+		// console.auth-token is not set, as in the recipes. With open
+		// registration, as in the recipes, signing up needs no token.
+		return "", nil
+	}
 	if resp.StatusCode != http.StatusOK {
 		return "", errs.New("unexpected status code: %d (%q)",
 			resp.StatusCode, tryReadLine(resp.Body))
