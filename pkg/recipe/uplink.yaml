@@ -2,7 +2,7 @@ name: uplink
 description: uplink service
 add:
   - name: uplink
-    image: ghcr.io/storj/up/storj:1.158.2
+    image: ghcr.io/storj/up/storj:1.166.4
     command:
       - tail
       - -F

@@ -5,7 +5,7 @@ add:
     label:
       - storj
       - core
-    image: ghcr.io/storj/up/storj:1.158.2
+    image: ghcr.io/storj/up/storj:1.166.4
     command:
       - satellite
       - run
@@ -43,7 +43,7 @@ add:
     # jobq's identity comes from STORJ_USE_PREDEFINED_IDENTITY below.
     label:
       - core
-    image: ghcr.io/storj/up/storj:1.158.2
+    image: ghcr.io/storj/up/storj:1.166.4
     command:
       - jobq
       - '--identity-dir={{ Environment .This "identityDir" }}'

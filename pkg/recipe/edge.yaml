@@ -5,7 +5,7 @@ add:
     label:
       - storj
       - edge
-    image: ghcr.io/storj/up/edge:1.113.0
+    image: ghcr.io/storj/up/edge:1.121.0
     command:
       - gateway-mt
       - run
@@ -28,7 +28,7 @@ add:
     label:
       - storj
       - edge
-    image: ghcr.io/storj/up/edge:1.113.0
+    image: ghcr.io/storj/up/edge:1.121.0
     command:
       - authservice
       - run
@@ -48,7 +48,7 @@ add:
     label:
       - storj
       - edge
-    image: ghcr.io/storj/up/edge:1.113.0
+    image: ghcr.io/storj/up/edge:1.121.0
     command:
       - linksharing
       - run

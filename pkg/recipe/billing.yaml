@@ -68,6 +68,7 @@ modify:
   - match:
       name: satellite-core,satellite-api
     config:
+      STORJ_CONSOLE_DEPOSIT_TOKEN: usdc
       STORJ_PAYMENTS_BILLING_CONFIG_DISABLE_LOOP: "false"
       STORJ_PAYMENTS_STORJSCAN_AUTH_IDENTIFIER: us1
       STORJ_PAYMENTS_STORJSCAN_AUTH_SECRET: us1secret

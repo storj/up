@@ -6,7 +6,7 @@ add:
     label:
       - storj
       - core
-    image: ghcr.io/storj/up/storj:1.158.2
+    image: ghcr.io/storj/up/storj:1.166.4
     command:
       - satellite
       - run
@@ -62,7 +62,7 @@ add:
       - storj
       - core
     instance: 10
-    image: ghcr.io/storj/up/storj:1.158.2
+    image: ghcr.io/storj/up/storj:1.166.4
     command:
       - storagenode
       - run
