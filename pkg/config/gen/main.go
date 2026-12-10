@@ -132,7 +132,12 @@ func collectOptions(prefix string, configType reflect.Type) (res []config.Option
 	for i := 0; i < configType.NumField(); i++ {
 		field := configType.Field(i)
 		if field.Type.Kind() == reflect.Struct {
-			r, err := collectOptions(prefix+"_"+camelToUpperCase(field.Name), field.Type)
+			fieldPrefix := prefix + "_" + camelToUpperCase(field.Name)
+			if field.Anonymous {
+				// Name the options of an embedded struct without it, as cfgstruct does.
+				fieldPrefix = prefix
+			}
+			r, err := collectOptions(fieldPrefix, field.Type)
 			if err != nil {
 				return res, errs.Wrap(err)
 			}
