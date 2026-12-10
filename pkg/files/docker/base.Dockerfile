@@ -1,4 +1,4 @@
-FROM golang:1.26.4 AS storjup
+FROM golang:1.27.5 AS storjup
 COPY . /go/storj-up
 WORKDIR /go/storj-up
 RUN --mount=type=cache,target=/root/.cache/go-build \

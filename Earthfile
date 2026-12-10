@@ -1,11 +1,11 @@
 VERSION 0.8
-FROM golang:1.26.4
+FROM golang:1.27.5
 WORKDIR /go/storj-up
 
 lint-deps:
-    RUN go install github.com/storj/ci/...@045049f47d789130b7688358238c60ff11b31038
-    RUN go install honnef.co/go/tools/cmd/staticcheck@2025.1
-    RUN go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.1.1
+    RUN go install github.com/storj/ci/...@v0.0.0-20261012142927-63d6d472f016
+    RUN go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+    RUN go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.14.0
 
 lint:
     FROM +lint-deps

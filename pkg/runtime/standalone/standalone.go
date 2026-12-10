@@ -221,7 +221,7 @@ func (c *Standalone) AddService(recipe recipe.Service) (runtime.Service, error) 
 			if id.Name == "storagenode" {
 				args = append(args, "--identity-dir", filepath.Dir(configFile))
 			}
-			cmd := exec.Command(recipe.Command[0], args...)
+			cmd := exec.CommandContext(context.TODO(), recipe.Command[0], args...)
 			out, err := cmd.CombinedOutput()
 			if err != nil {
 				fmt.Println(string(out))

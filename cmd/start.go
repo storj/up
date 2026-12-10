@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -44,11 +45,11 @@ func startCmd() *cobra.Command {
 			if err != nil {
 				return errs.Wrap(err)
 			}
-			err = buildServices(runtime.GetServices())
+			err = buildServices(cmd.Context(), runtime.GetServices())
 			if err != nil {
 				return errs.Wrap(err)
 			}
-			err = startServices()
+			err = startServices(cmd.Context())
 			if err != nil {
 				return errs.Wrap(err)
 			}
@@ -61,7 +62,7 @@ func init() {
 	RootCmd.AddCommand(startCmd())
 }
 
-func buildServices(services []runtime.Service) error {
+func buildServices(ctx context.Context, services []runtime.Service) error {
 	var buildpaths []string
 	for _, service := range services {
 		for _, mount := range service.GetVolumes() {
@@ -78,7 +79,7 @@ func buildServices(services []runtime.Service) error {
 					buildpaths = append(buildpaths, codeSource)
 					var cmd *exec.Cmd
 					if osruntime.GOOS != "linux" {
-						cmd = exec.Command("go", "install")
+						cmd = exec.CommandContext(ctx, "go", "install")
 						cmd.Env = os.Environ()
 						cmd.Env = append(cmd.Env, "GOOS=linux")
 						cmd.Env = append(cmd.Env, "GOARCH=amd64")
@@ -86,7 +87,7 @@ func buildServices(services []runtime.Service) error {
 							cmd.Env = append(cmd.Env, "CGO_ENABLED=1")
 						}
 					} else {
-						cmd = exec.Command("go", "install")
+						cmd = exec.CommandContext(ctx, "go", "install")
 					}
 					if cmd == nil {
 						return errors.New("unable to run go build command")
@@ -103,8 +104,8 @@ func buildServices(services []runtime.Service) error {
 	return nil
 }
 
-func startServices() error {
-	cmd := exec.Command("docker", "compose", "up", "-d")
+func startServices(ctx context.Context) error {
+	cmd := exec.CommandContext(ctx, "docker", "compose", "up", "-d")
 	curDir, err := os.Getwd()
 	if err != nil {
 		return err

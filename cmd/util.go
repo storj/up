@@ -20,8 +20,8 @@ import (
 func WaitForTCPConnection(address string, interval time.Duration) error {
 	fmt.Printf("Trying TCP connection to %s\n", address)
 	for {
-		timeout := time.Second
-		conn, err := net.DialTimeout("tcp", address, timeout)
+		dialer := net.Dialer{Timeout: time.Second}
+		conn, err := dialer.DialContext(context.TODO(), "tcp", address)
 		if err != nil {
 			time.Sleep(interval)
 			continue
