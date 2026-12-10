@@ -87,6 +87,11 @@ func satelliteapiConfig() []Option {
 			Default:     "true",
 		},
 		{
+			Name:        "STORJ_SERVER_NOISE_CIPHER",
+			Description: "noise cipher to advertise: auto (aes when the cpu supports it, otherwise chacha), aes or chacha",
+			Default:     "auto",
+		},
+		{
 			Name:        "STORJ_DEBUG_ADDR",
 			Description: "address to listen on for debug endpoints",
 			Default:     "127.0.0.1:0",
@@ -127,8 +132,18 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
+			Name:        "STORJ_ADMIN_TENANT_SCOPE",
+			Description: "the tenant whose accounts this admin manages: \"all-tenants\" for every tenant, or a tenant ID, which must match console.single-white-label.tenant-id. Required in every build: the admin refuses to start without it",
+			Default:     "",
+		},
+		{
 			Name:        "STORJ_ADMIN_STATIC_DIR",
 			Description: "an alternate directory path which contains the static assets for the satellite administration web app. When empty, it uses the embedded assets",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_WHITE_LABEL_STATIC_DIR",
+			Description: "path to a directory containing white-label static files (e.g. logos, favicons). Requests to /static/static/... are served from this directory. Required when single-white-label is configured and StaticDir is not set",
 			Default:     "",
 		},
 		{
@@ -152,6 +167,16 @@ func satelliteapiConfig() []Option {
 			Default:     "false",
 		},
 		{
+			Name:        "STORJ_ADMIN_HIDE_FREEZE_ACTIONS",
+			Description: "hide account suspend/unsuspend actions in the UI",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_ADMIN_INVOICE_PAYMENT_METHODS",
+			Description: "the Stripe payment method types that can be set on an account's invoices",
+			Default:     "card,customer_balance,us_bank_account,sepa_debit",
+		},
+		{
 			Name:        "STORJ_ADMIN_USER_GROUPS_ROLE_ADMIN",
 			Description: "the list of groups whose users has the administration role",
 			Default:     "",
@@ -169,6 +194,76 @@ func satelliteapiConfig() []Option {
 		{
 			Name:        "STORJ_ADMIN_USER_GROUPS_ROLE_FINANCE_MANAGER",
 			Description: "the list of groups whose users has the finance manager role",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_USER_EMAILS_ROLE_ADMIN",
+			Description: "the list of emails with the administration role (used when the OIDC provider does not support group claims)",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_USER_EMAILS_ROLE_VIEWER",
+			Description: "the list of emails with the viewer role (used when the OIDC provider does not support group claims)",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_USER_EMAILS_ROLE_CUSTOMER_SUPPORT",
+			Description: "the list of emails with the customer support role (used when the OIDC provider does not support group claims)",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_USER_EMAILS_ROLE_FINANCE_MANAGER",
+			Description: "the list of emails with the finance manager role (used when the OIDC provider does not support group claims)",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_AUTH_SERVICE_ACCESS_ENDPOINT",
+			Description: "the auth service endpoint to query access grants",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_AUTH_SERVICE_ACCESS_TOKEN",
+			Description: "the token to authenticate with the auth service",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_OIDC_ENABLED",
+			Description: "whether OIDC auth is enabled",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_ADMIN_OIDC_PROVIDER_URL",
+			Description: "OIDC provider URL used for provider discovery",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_OIDC_CLIENT_ID",
+			Description: "OIDC client ID",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_OIDC_CLIENT_SECRET",
+			Description: "OIDC client secret",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_OIDC_GROUPS_CLAIM",
+			Description: "JWT claim name that contains the user's roles or groups",
+			Default:     "roles",
+		},
+		{
+			Name:        "STORJ_ADMIN_OIDC_SESSION_SECRET",
+			Description: "secret used to sign session cookies",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_ADMIN_OIDC_PKCEENABLED",
+			Description: "whether the OIDC provider supports PKCE",
+			Default:     "true",
+		},
+		{
+			Name:        "STORJ_ADMIN_OIDC_LOGOUT_URL",
+			Description: "Logout URL; used when the provider's discovery document does not include end_session_endpoint",
 			Default:     "",
 		},
 		{
@@ -205,11 +300,6 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_ADMIN_AUDIT_LOGGER_CAPS_MAX_BYTES",
 			Description: "max total JSON bytes recorded (0 = no limit)",
 			Default:     "28672",
-		},
-		{
-			Name:        "STORJ_ADMIN_LEGACY_STATIC_DIR",
-			Description: "an alternate directory path which contains the static assets to serve. When empty, it uses the embedded assets",
-			Default:     "",
 		},
 		{
 			Name:        "STORJ_ADMIN_LEGACY_ALLOWED_OAUTH_HOST",
@@ -257,13 +347,18 @@ func satelliteapiConfig() []Option {
 			Default:     "1000",
 		},
 		{
+			Name:        "STORJ_CONTACT_FORCE_DIAL_PING",
+			Description: "force a new connection when pinging storage nodes instead of reusing a pooled connection",
+			Default:     "true",
+		},
+		{
 			Name:        "STORJ_CONTACT_HASHSTORE_ROLLOUT_SEED",
 			Description: "the hashstore rollout seed",
 			Default:     "",
 		},
 		{
 			Name:        "STORJ_CONTACT_HASHSTORE_ROLLOUT_CURSOR",
-			Description: "the hashstore rollout cursor (between 0 and 1)",
+			Description: "the hashstore rollout cursor (between 0 and 100)",
 			Default:     "0",
 		},
 		{
@@ -315,6 +410,11 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_CONTACT_HASHSTORE_ROLLOUT_NEXT_TTLTO_NEW",
 			Description: "",
 			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONTACT_NOTIFICATIONS",
+			Description: "",
+			Default:     "",
 		},
 		{
 			Name:        "STORJ_OVERLAY_NODE_NEW_NODE_FRACTION",
@@ -407,11 +507,6 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_OVERLAY_SEND_NODE_EMAILS",
-			Description: "whether to send emails to nodes",
-			Default:     "false",
-		},
-		{
 			Name:        "STORJ_OVERLAY_NODE_TAGS_IPPORT_EMAILS",
 			Description: "comma separated list of node tags for whom to add last ip and port to emails. Currently only for offline emails.",
 			Default:     "",
@@ -458,7 +553,17 @@ func satelliteapiConfig() []Option {
 		},
 		{
 			Name:        "STORJ_NODE_EVENTS_NOTIFIER",
-			Description: "which notification provider to use",
+			Description: "which notification provider to use (customer.io, mail)",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_NODE_EVENTS_SEND_NODE_EMAILS",
+			Description: "whether to send emails to nodes",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_NODE_EVENTS_MAIL_FROM",
+			Description: "sender email address for node emails sent by the mail notifier; mail.from is used when empty",
 			Default:     "",
 		},
 		{
@@ -482,6 +587,21 @@ func satelliteapiConfig() []Option {
 			Default:     "30s",
 		},
 		{
+			Name:        "STORJ_PROJECT_LIMIT_EVENTS_ENABLED",
+			Description: "enable project limit notification emails",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_PROJECT_LIMIT_EVENTS_EMAIL_TIME_BUFFER",
+			Description: "how long to wait before processing an event, to allow deduplication across API pods",
+			Default:     "10m",
+		},
+		{
+			Name:        "STORJ_PROJECT_LIMIT_EVENTS_INTERVAL",
+			Description: "how often to check the event queue",
+			Default:     "5m",
+		},
+		{
 			Name:        "STORJ_STRAY_NODES_ENABLE_DQ",
 			Description: "whether nodes will be disqualified if they have not been contacted in some time",
 			Default:     "",
@@ -502,23 +622,33 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_BUCKET_EVENTING_PROJECTS",
-			Description: "defines which projects are enabled for bucket eventing (comma separated list of project UUIDs)",
-			Default:     "",
-		},
-		{
-			Name:        "STORJ_BUCKET_EVENTING_CACHE_ADDRESS",
-			Description: "Redis address for bucket notification config cache",
-			Default:     "",
-		},
-		{
 			Name:        "STORJ_BUCKET_EVENTING_CACHE_TTL",
 			Description: "TTL for cached bucket notification configs",
-			Default:     "5m",
+			Default:     "1m",
+		},
+		{
+			Name:        "STORJ_BUCKET_EVENTING_CACHE_CAPACITY",
+			Description: "maximum number of entries in the in-memory config cache",
+			Default:     "10000",
+		},
+		{
+			Name:        "STORJ_METAINFO_CONN_PARAMS_CONN_MAX_LIFETIME",
+			Description: "Maximum Database Connection Lifetime, -1ns means the stdlib default",
+			Default:     "30m",
+		},
+		{
+			Name:        "STORJ_METAINFO_CONN_PARAMS_MAX_IDLE_CONNS",
+			Description: "Maximum Amount of Idle Database connections, -1 means the stdlib default",
+			Default:     "1",
+		},
+		{
+			Name:        "STORJ_METAINFO_CONN_PARAMS_MAX_OPEN_CONNS",
+			Description: "Maximum Amount of Open Database connections, -1 means the stdlib default",
+			Default:     "5",
 		},
 		{
 			Name:        "STORJ_METAINFO_DATABASE_URL",
-			Description: "the database connection string to use",
+			Description: "the database connection string to use; several backends can be given semicolon-separated, each optionally prefixed with 'label=' to name it (the default label is its position in the list)",
 			Default:     "postgres://",
 		},
 		{
@@ -687,6 +817,16 @@ func satelliteapiConfig() []Option {
 			Default:     "5s",
 		},
 		{
+			Name:        "STORJ_METAINFO_RETRY_TRACKER_TICK_DURATION",
+			Description: "how often to bump the generation in the node retry tracker",
+			Default:     "5s",
+		},
+		{
+			Name:        "STORJ_METAINFO_LOAD_TRACKER_TICK_DURATION",
+			Description: "how often to bump the generation in the node upload load tracker",
+			Default:     "1m",
+		},
+		{
 			Name:        "STORJ_METAINFO_SUCCESS_TRACKER_TRUSTED_UPLINKS",
 			Description: "list of trusted uplinks for success tracker, deprecated. please use success-tracker-uplinks for uplinks that should get their own success tracker profiles and trusted-uplinks for uplinks that are trusted individually.",
 			Default:     "",
@@ -782,9 +922,14 @@ func satelliteapiConfig() []Option {
 			Default:     "10000",
 		},
 		{
-			Name:        "STORJ_METAINFO_SELF_SERVE_PLACEMENT_SELECT_ENABLED",
-			Description: "whether self-serve placement selection feature is enabled. Provided by console config.",
-			Default:     "false",
+			Name:        "STORJ_METAINFO_SUNSET_PLACEMENTS",
+			Description: "comma-separated 'old:new' placement pairs; recreating a bucket whose attribution has placement 'old' with requested placement 'new' is allowed once sunset-placements-effective-date has passed (e.g. 30:0,31:12,32:0)",
+			Default:     "30:0,31:12,32:0",
+		},
+		{
+			Name:        "STORJ_METAINFO_SUNSET_PLACEMENTS_EFFECTIVE_DATE",
+			Description: "date (RFC3339) after which sunset placement migrations are allowed during bucket recreation",
+			Default:     "2026-07-04T00:00:00Z",
 		},
 		{
 			Name:        "STORJ_METAINFO_SEND_EDGE_URL_OVERRIDES",
@@ -794,11 +939,21 @@ func satelliteapiConfig() []Option {
 		{
 			Name:        "STORJ_METAINFO_DELETE_OBJECTS_ENABLED",
 			Description: "enable the use of the DeleteObjects endpoint",
-			Default:     "false",
+			Default:     "true",
 		},
 		{
 			Name:        "STORJ_METAINFO_BUCKET_TAGGING_ENABLED",
 			Description: "enable the use of the bucket tagging endpoints",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_METAINFO_CHECKSUMS_ENABLED",
+			Description: "allow object and segment checksums to be set",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_METAINFO_LIMIT_EMAIL_NOTIFICATIONS_ENABLED",
+			Description: "enable project limit email notification event detection and queueing",
 			Default:     "false",
 		},
 		{
@@ -842,8 +997,8 @@ func satelliteapiConfig() []Option {
 			Default:     "false",
 		},
 		{
-			Name:        "STORJ_METAINFO_TESTING_SPANNER_PROJECTS",
-			Description: "list of project IDs for which Spanner metabase DB is enabled",
+			Name:        "STORJ_METAINFO_TESTING_MIGRATED_PROJECTS",
+			Description: "list of project IDs which have been migrated to the new metabase backend",
 			Default:     "",
 		},
 		{
@@ -854,21 +1009,6 @@ func satelliteapiConfig() []Option {
 		{
 			Name:        "STORJ_METAINFO_TESTING_TIMESTAMP_VERSIONING",
 			Description: "use timestamps for assigning version numbers",
-			Default:     "false",
-		},
-		{
-			Name:        "STORJ_METAINFO_TESTING_PROJECTS_WITH_COMMIT_DELAY",
-			Description: "list of project IDs for which commit delay is enabled",
-			Default:     "",
-		},
-		{
-			Name:        "STORJ_METAINFO_TESTING_MAX_COMMIT_DELAY",
-			Description: "max commit delay that will be used when commit delay is enabled for project",
-			Default:     "20ms",
-		},
-		{
-			Name:        "STORJ_METAINFO_TESTING_COMMIT_SEGMENT_USE_MUTATIONS",
-			Description: "enable using Spanner mutations while committing segment",
 			Default:     "false",
 		},
 		{
@@ -887,23 +1027,28 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_METAINFO_TESTING_NO_PENDING_OBJECT_UPLOAD",
-			Description: "enable alternative upload flow where pending object is not created",
-			Default:     "false",
-		},
-		{
-			Name:        "STORJ_METAINFO_TESTING_NO_PENDING_OBJECT_UPLOAD_PROJECTS",
-			Description: "list of project IDs for which will use alternative upload flow where pending object is not created",
+			Name:        "STORJ_METAINFO_PROJECT_TO_ADAPTER",
+			Description: "comma separated list of project IDs and the metabase backend serving them in format 'project_id:backend_label'; a backend is labeled in database-url and defaults to its position there, so an index still names it",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_METAINFO_METABASE_COMPRESSION",
-			Description: "Compression type to be used in spanner client for gRPC calls, disabled by default (gzip)",
+			Name:        "STORJ_METAINFO_DEFAULT_LIST_MODE",
+			Description: "ListObjects query mode used for projects without a project-list-mode override (one of: plain, key-probe, local-reorder)",
+			Default:     "plain",
+		},
+		{
+			Name:        "STORJ_METAINFO_PROJECT_LIST_MODE",
+			Description: "comma separated list of per project ListObjects query mode overrides in format 'project_id:mode'",
 			Default:     "",
 		},
 		{
 			Name:        "STORJ_METAINFO_CREATE_REMAINDER_CHARGE_ON_OBJECT_DELETE",
 			Description: "whether to create a remainder charge when an object is deleted before minimum retention",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_METAINFO_OM_LICENSE_FOR_ALL_UNTIL",
+			Description: "if set, all users will be granted the om license with expiration date set to this value (RFC3339)",
 			Default:     "false",
 		},
 		{
@@ -962,14 +1107,14 @@ func satelliteapiConfig() []Option {
 			Default:     "false",
 		},
 		{
-			Name:        "STORJ_ORDERS_MAX_COMMIT_DELAY",
-			Description: "maximum commit delay to use for spanner (currently only used for updating bandwidth rollups). Disable it with 0 or negative",
-			Default:     "100ms",
-		},
-		{
 			Name:        "STORJ_ORDERS_EVENTKIT_TRACKING_ENABLED",
 			Description: "whether to emit eventkit events for order settlement",
 			Default:     "false",
+		},
+		{
+			Name:        "STORJ_ORDERS_PUBLIC_PROJECT_IDCACHE_CAPACITY",
+			Description: "capacity of the public project ID LRU cache used for eventkit tracking",
+			Default:     "100000",
 		},
 		{
 			Name:        "STORJ_USERINFO_ENABLED",
@@ -1175,6 +1320,11 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_REPAIRER_DOWNLOAD_TIMEOUT",
 			Description: "time limit for downloading pieces from a node for repair",
 			Default:     "5m0s",
+		},
+		{
+			Name:        "STORJ_REPAIRER_DOWNLOAD_CHUNK_SIZE",
+			Description: "chunk size used when downloading pieces from storage nodes for repair, larger values reduce disk IOPS at the cost of memory",
+			Default:     "16KiB",
 		},
 		{
 			Name:        "STORJ_REPAIRER_DOWNLOAD_LONG_TAIL",
@@ -1397,16 +1547,6 @@ func satelliteapiConfig() []Option {
 			Default:     "false",
 		},
 		{
-			Name:        "STORJ_GARBAGE_COLLECTION_BF_USE_SYNC_OBSERVER",
-			Description: "whether to use test GC SyncObserver with ranged loop",
-			Default:     "true",
-		},
-		{
-			Name:        "STORJ_GARBAGE_COLLECTION_BF_USE_SYNC_OBSERVER_V2",
-			Description: "whether to use SyncObserverV2 for GC",
-			Default:     "false",
-		},
-		{
 			Name:        "STORJ_GARBAGE_COLLECTION_BF_INITIAL_PIECES",
 			Description: "the initial number of pieces expected for a storage node to have, used for creating a filter",
 			Default:     "",
@@ -1420,11 +1560,6 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_GARBAGE_COLLECTION_BF_MAX_BLOOM_FILTER_SIZE",
 			Description: "maximum size of a single bloom filter",
 			Default:     "2m",
-		},
-		{
-			Name:        "STORJ_GARBAGE_COLLECTION_BF_EXCLUDE_EXPIRED_PIECES",
-			Description: "do not include expired pieces into bloom filter",
-			Default:     "true",
 		},
 		{
 			Name:        "STORJ_GARBAGE_COLLECTION_BF_ACCESS_GRANT",
@@ -1447,19 +1582,24 @@ func satelliteapiConfig() []Option {
 			Default:     "336h",
 		},
 		{
-			Name:        "STORJ_GARBAGE_COLLECTION_BF_COLLECT_NODES_PIECE_IDS",
-			Description: "list of node IDs for which we will collect raw list of piece IDs",
-			Default:     "",
-		},
-		{
-			Name:        "STORJ_GARBAGE_COLLECTION_BF_NODES_PIECE_IDS_BUFFER_SIZE",
-			Description: "buffer size of piece IDs before will be uploaded",
-			Default:     "1000000",
-		},
-		{
 			Name:        "STORJ_GARBAGE_COLLECTION_BF_UPLOAD_PACK_CONCURRENCY",
 			Description: "number of concurrent zip compression and uploads of bloom filters",
 			Default:     "4",
+		},
+		{
+			Name:        "STORJ_GARBAGE_COLLECTION_BF_SHARD_COUNT",
+			Description: "number of node shards; each pass builds bloom filters for 1/N of the nodes to reduce memory. Requires run-once mode, since one job runs every shard. All passes read the same database snapshot, so ranged-loop.safepoint.max-duration and the backing store's GC TTL must be at least N times a single scan",
+			Default:     "1",
+		},
+		{
+			Name:        "STORJ_GARBAGE_COLLECTION_BF_SHARD",
+			Description: "run only this shard (0-based); -1 runs all shards sequentially",
+			Default:     "-1",
+		},
+		{
+			Name:        "STORJ_GARBAGE_COLLECTION_BF_UPLOAD_PREFIX",
+			Description: "object prefix under the bucket to upload into; empty generates a timestamp prefix. Set to the previous run's LATEST value when rerunning a single shard",
+			Default:     "",
 		},
 		{
 			Name:        "STORJ_REPAIR_QUEUE_CHECK_INTERVAL",
@@ -1533,7 +1673,7 @@ func satelliteapiConfig() []Option {
 		},
 		{
 			Name:        "STORJ_RANGED_LOOP_BATCH_SIZE",
-			Description: "how many items to query in a batch",
+			Description: "how many items to query in a batch, capped at 50000",
 			Default:     "2500",
 		},
 		{
@@ -1547,13 +1687,48 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_RANGED_LOOP_SPANNER_STALE_INTERVAL",
-			Description: "sets spanner stale read timestamp as now()-interval",
-			Default:     "0",
+			Name:        "STORJ_RANGED_LOOP_STALE_INTERVAL",
+			Description: "sets the fixed read timestamp as now()-interval",
+			Default:     "",
 		},
 		{
-			Name:        "STORJ_RANGED_LOOP_TESTING_SPANNER_QUERY_TYPE",
-			Description: "use to select query type which will be used to execute ranged loop (sql|read)",
+			Name:        "STORJ_RANGED_LOOP_ALLOW_LIVE_READS",
+			Description: "let a metabase whose only backend has no AS OF SYSTEM TIME (Postgres) read live instead of at a fixed read timestamp; for testing and restored backups only",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_RANGED_LOOP_SAFEPOINT_PDENDPOINTS",
+			Description: "PD endpoints per TiDB cluster in format 'backend_label=host:port,host:port' separated by semicolons (the label defaults to the backend's position in database-url; join labels with '+' when backends share a cluster); when set, gc-bf pins a TiKV GC safepoint on each and scans a consistent snapshot; requires run-once mode and a TiDB metabase",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_RANGED_LOOP_SAFEPOINT_SERVICE_ID",
+			Description: "identifier prefix for the GC barrier/safepoint registered with PD",
+			Default:     "storj-gc-bf",
+		},
+		{
+			Name:        "STORJ_RANGED_LOOP_SAFEPOINT_TTL",
+			Description: "the safepoint auto-expires this long after the last successful heartbeat",
+			Default:     "1h",
+		},
+		{
+			Name:        "STORJ_RANGED_LOOP_SAFEPOINT_MAX_DURATION",
+			Description: "abort the scan when the safepoint has been held longer than this",
+			Default:     "48h",
+		},
+		{
+			Name:        "STORJ_RANGED_LOOP_SAFEPOINT_CACERT_PATH",
+			Description: "path to the CA certificate verifying PD; required together with cert-path and key-path when the TiDB cluster has TLS enabled; a plain path applies to every backend, or use 'backend_label=path' entries separated by semicolons (labels joined with '+') to give each backend its own",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_RANGED_LOOP_SAFEPOINT_CERT_PATH",
+			Description: "path to the client certificate presented to PD; a plain path applies to every backend, or use 'backend_label=path' entries separated by semicolons (labels joined with '+')",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_RANGED_LOOP_SAFEPOINT_KEY_PATH",
+			Description: "path to the client private key presented to PD; a plain path applies to every backend, or use 'backend_label=path' entries separated by semicolons (labels joined with '+')",
 			Default:     "",
 		},
 		{
@@ -1660,11 +1835,6 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_TALLY_FIXED_READ_TIMESTAMP",
 			Description: "whether to use fixed (start of process) timestamp for DB reads from objects table",
 			Default:     "true",
-		},
-		{
-			Name:        "STORJ_TALLY_USE_PARTITION_QUERY",
-			Description: "whether to use partition query for DB reads from objects table",
-			Default:     "false",
 		},
 		{
 			Name:        "STORJ_TALLY_SMALL_OBJECT_REMAINDER",
@@ -1802,6 +1972,11 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
+			Name:        "STORJ_MAIL_TIMEOUT",
+			Description: "timeout for sending a single email",
+			Default:     "30s",
+		},
+		{
 			Name:        "STORJ_HUBSPOT_MAILS_ENABLED",
 			Description: "indicates whether the hubspot email service is enabled",
 			Default:     "false",
@@ -1820,6 +1995,21 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_HUBSPOT_MAILS_EMAIL_KIND_IDMAP_KIND_IDMAP",
 			Description: "",
 			Default:     "",
+		},
+		{
+			Name:        "STORJ_ACCOUNTING_RETENTION_REMAINDER_RECORDER_CACHE_EXPIRATION",
+			Description: "expiration of the retention remainder recorder",
+			Default:     "10m",
+		},
+		{
+			Name:        "STORJ_ACCOUNTING_RETENTION_REMAINDER_RECORDER_CACHE_CAPACITY",
+			Description: "capacity of the retention remainder recorder",
+			Default:     "10000",
+		},
+		{
+			Name:        "STORJ_ACCOUNTING_RETENTION_REMAINDER_RECORDER_EVENTKIT_TRACKING_ENABLED",
+			Description: "whether to emit eventkit events for retention remainder charges",
+			Default:     "false",
 		},
 		{
 			Name:        "STORJ_PAYMENTS_PROVIDER",
@@ -1872,29 +2062,19 @@ func satelliteapiConfig() []Option {
 			Default:     "100",
 		},
 		{
-			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_SKIP_EMPTY_INVOICES",
-			Description: "if set, skips the creation of empty invoices for customers with zero usage for the billing period",
-			Default:     "true",
-		},
-		{
 			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_MAX_PARALLEL_CALLS",
 			Description: "the maximum number of concurrent Stripe API calls in invoicing methods",
 			Default:     "10",
 		},
 		{
-			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_REMOVE_EXPIRED_CREDIT",
-			Description: "whether to remove expired package credit or not",
-			Default:     "true",
-		},
-		{
-			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_USE_IDEMPOTENCY",
-			Description: "whether to use idempotency for create/update requests",
-			Default:     "true",
-		},
-		{
 			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_SKU_ENABLED",
 			Description: "whether we should use SKUs for product usages",
 			Default:     "false",
+		},
+		{
+			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_FALLBACK_SKU",
+			Description: "fallback SKU to attach to product 0 line items when usage cannot be tied to a specific product",
+			Default:     "",
 		},
 		{
 			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_SKIP_NO_CUSTOMER",
@@ -1912,11 +2092,6 @@ func satelliteapiConfig() []Option {
 			Default:     "8",
 		},
 		{
-			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_ROUND_UP_INVOICE_USAGE",
-			Description: "whether to round up usage quantities on invoices",
-			Default:     "true",
-		},
-		{
 			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_POPULATE_MIN_OBJECT_SIZE_INVOICE_LINE_ITEM",
 			Description: "whether to populate invoice line items for minimum object size usage",
 			Default:     "false",
@@ -1927,9 +2102,19 @@ func satelliteapiConfig() []Option {
 			Default:     "false",
 		},
 		{
+			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_POPULATE_LICENSE_INVOICE_LINE_ITEM",
+			Description: "whether to populate invoice line items for account license seats",
+			Default:     "false",
+		},
+		{
 			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_RETENTION_REMAINDER_BATCH_SIZE",
 			Description: "number of deletion remainder records to process in a single batch",
 			Default:     "300",
+		},
+		{
+			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_APPLY_INVOICE_PAYMENT_ENTITLEMENT",
+			Description: "whether to set an invoice's payment method types and collection method from the account's entitlements",
+			Default:     "false",
 		},
 		{
 			Name:        "STORJ_PAYMENTS_STRIPE_COIN_PAYMENTS_RETRIES_INITIAL_BACKOFF",
@@ -2007,9 +2192,19 @@ func satelliteapiConfig() []Option {
 			Default:     "0",
 		},
 		{
+			Name:        "STORJ_PAYMENTS_MINIMUM_CHARGE_LEGACY_AMOUNT",
+			Description: "a version of minimum-charge.amount that applies to payments.legacy-pricing-user-agents (0 to disable)",
+			Default:     "0",
+		},
+		{
 			Name:        "STORJ_PAYMENTS_MINIMUM_CHARGE_EFFECTIVE_DATE",
 			Description: "date after which all users will have minimum charges applied (YYYY-MM-DD), empty to apply immediately",
 			Default:     "",
+		},
+		{
+			Name:        "STORJ_PAYMENTS_MINIMUM_CHARGE_CLEANUP_DATE",
+			Description: "date after which transitional minimum-fee UI copy is replaced with permanent copy (YYYY-MM-DD)",
+			Default:     "2026-07-04",
 		},
 		{
 			Name:        "STORJ_PAYMENTS_DELETE_PROJECT_COST_THRESHOLD",
@@ -2027,9 +2222,19 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
+			Name:        "STORJ_PAYMENTS_LEGACY_PRICING_USER_AGENTS",
+			Description: "list of user agents whose users keep legacy pricing. Matched users keep legacy-placement-price-overrides (if they signed up before the new-pricing effective date) and are billed minimum-charge.legacy-amount. Leave empty to disable",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_PAYMENTS_LEGACY_PLACEMENT_PRICE_OVERRIDES_PLACEMENT_PRODUCT_MAP",
+			Description: "",
+			Default:     "",
+		},
+		{
 			Name:        "STORJ_PAYMENTS_BONUS_RATE",
-			Description: "amount of percents that user will earn as bonus credits by depositing in STORJ tokens",
-			Default:     "10",
+			Description: "amount of percents that user will earn as bonus credits by depositing tokens",
+			Default:     "0",
 		},
 		{
 			Name:        "STORJ_PAYMENTS_USAGE_PRICE_OVERRIDES_OVERRIDE_MAP",
@@ -2049,11 +2254,6 @@ func satelliteapiConfig() []Option {
 		{
 			Name:        "STORJ_CONSOLE_FRONTEND_ADDRESS",
 			Description: "server address of the front-end app",
-			Default:     "",
-		},
-		{
-			Name:        "STORJ_CONSOLE_EXTERNAL_ADDRESS",
-			Description: "external endpoint of the satellite if hosted",
 			Default:     "",
 		},
 		{
@@ -2100,6 +2300,11 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_CONSOLE_SCHEDULE_MEETING_URL",
 			Description: "url link to schedule a meeting with a storj representative",
 			Default:     "https://www.storj.io/landing/get-in-touch",
+		},
+		{
+			Name:        "STORJ_CONSOLE_OBJECT_MOUNT_TERMS_URL",
+			Description: "url link to the Object Mount terms of service. Setting this will display it in the UI.",
+			Default:     "",
 		},
 		{
 			Name:        "STORJ_CONSOLE_LET_US_KNOW_URL",
@@ -2157,16 +2362,6 @@ func satelliteapiConfig() []Option {
 			Default:     "false",
 		},
 		{
-			Name:        "STORJ_CONSOLE_BETA_SATELLITE_FEEDBACK_URL",
-			Description: "url link for beta satellite feedback",
-			Default:     "",
-		},
-		{
-			Name:        "STORJ_CONSOLE_BETA_SATELLITE_SUPPORT_URL",
-			Description: "url link for beta satellite support",
-			Default:     "",
-		},
-		{
 			Name:        "STORJ_CONSOLE_DOCUMENTATION_URL",
 			Description: "url link to documentation",
 			Default:     "https://docs.storj.io/",
@@ -2175,16 +2370,6 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_CONSOLE_COUPON_CODE_BILLING_UIENABLED",
 			Description: "indicates if user is allowed to add coupon codes to account from billing",
 			Default:     "true",
-		},
-		{
-			Name:        "STORJ_CONSOLE_COUPON_CODE_SIGNUP_UIENABLED",
-			Description: "indicates if user is allowed to add coupon codes to account from signup",
-			Default:     "false",
-		},
-		{
-			Name:        "STORJ_CONSOLE_FILE_BROWSER_FLOW_DISABLED",
-			Description: "indicates if file browser flow is disabled",
-			Default:     "false",
 		},
 		{
 			Name:        "STORJ_CONSOLE_LINKSHARING_URL",
@@ -2202,16 +2387,6 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_PATHWAY_OVERVIEW_ENABLED",
-			Description: "indicates if the overview onboarding step should render with pathways",
-			Default:     "true",
-		},
-		{
-			Name:        "STORJ_CONSOLE_LIMITS_AREA_ENABLED",
-			Description: "indicates whether limit card section of the UI is enabled",
-			Default:     "true",
-		},
-		{
 			Name:        "STORJ_CONSOLE_GENERATED_APIENABLED",
 			Description: "indicates if generated console api should be used",
 			Default:     "true",
@@ -2220,6 +2395,11 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_CONSOLE_REST_APIKEYS_UIENABLED",
 			Description: "whether the rest API keys UI is enabled",
 			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_REST_APIKEYS_DOC_LINK",
+			Description: "the link to the rest API keys documentation",
+			Default:     "",
 		},
 		{
 			Name:        "STORJ_CONSOLE_OPTIONAL_SIGNUP_SUCCESS_URL",
@@ -2240,16 +2420,6 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_CONSOLE_CLOUD_GPUS_ENABLED",
 			Description: "whether to enable cloud GPU functionality",
 			Default:     "false",
-		},
-		{
-			Name:        "STORJ_CONSOLE_NATIVE_TOKEN_PAYMENTS_ENABLED",
-			Description: "indicates if storj native token payments system is enabled",
-			Default:     "false",
-		},
-		{
-			Name:        "STORJ_CONSOLE_GALLERY_VIEW_ENABLED",
-			Description: "whether to show new gallery view",
-			Default:     "true",
 		},
 		{
 			Name:        "STORJ_CONSOLE_LIMIT_INCREASE_REQUEST_ENABLED",
@@ -2297,16 +2467,6 @@ func satelliteapiConfig() []Option {
 			Default:     "false",
 		},
 		{
-			Name:        "STORJ_CONSOLE_ALT_OBJ_BROWSER_PAGING_ENABLED",
-			Description: "whether simplified native s3 pagination should be enabled for the huge buckets in the object browser",
-			Default:     "false",
-		},
-		{
-			Name:        "STORJ_CONSOLE_ALT_OBJ_BROWSER_PAGING_THRESHOLD",
-			Description: "number of objects triggering simplified native S3 pagination",
-			Default:     "10000",
-		},
-		{
 			Name:        "STORJ_CONSOLE_DOMAINS_PAGE_ENABLED",
 			Description: "whether domains page should be shown",
 			Default:     "false",
@@ -2322,14 +2482,14 @@ func satelliteapiConfig() []Option {
 			Default:     "true",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CUNO_FSBETA_ENABLED",
-			Description: "whether prompt to join cunoFS beta is visible",
-			Default:     "false",
+			Name:        "STORJ_CONSOLE_BUCKET_VERSIONING_UIENABLED",
+			Description: "whether bucket versioning UI should be shown, regardless of whether the feature is enabled",
+			Default:     "true",
 		},
 		{
-			Name:        "STORJ_CONSOLE_OBJECT_MOUNT_CONSULTATION_ENABLED",
-			Description: "whether object mount consultation request form is visible",
-			Default:     "false",
+			Name:        "STORJ_CONSOLE_BUCKET_EVENTING_UIENABLED",
+			Description: "whether bucket eventing UI should be shown, regardless of whether the feature is enabled",
+			Default:     "true",
 		},
 		{
 			Name:        "STORJ_CONSOLE_CSRFPROTECTION_ENABLED",
@@ -2417,6 +2577,11 @@ func satelliteapiConfig() []Option {
 			Default:     "*.tardigradeshare.io *.storjshare.io *.storjsatelliteshare.io",
 		},
 		{
+			Name:        "STORJ_CONSOLE_OBJECT_SRC_SUFFIX",
+			Description: "additional values for Content Security Policy object-src, space separated",
+			Default:     "*.tardigradeshare.io *.storjshare.io *.storjsatelliteshare.io",
+		},
+		{
 			Name:        "STORJ_CONSOLE_RATE_LIMIT_DURATION",
 			Description: "the rate at which request are allowed",
 			Default:     "5m",
@@ -2472,6 +2637,21 @@ func satelliteapiConfig() []Option {
 			Default:     "https://ariane.abtasty.com",
 		},
 		{
+			Name:        "STORJ_CONSOLE_CONFIG_EXTERNAL_ADDRESS",
+			Description: "external endpoint of the satellite if hosted",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_SAT_NAME",
+			Description: "used to display at web satellite console. provided by consoleweb.Config.SatelliteName",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_IS_BETA_SAT",
+			Description: "indicates if satellite is in beta. provided by consoleweb.Config.IsBetaSatellite",
+			Default:     "false",
+		},
+		{
 			Name:        "STORJ_CONSOLE_CONFIG_PASSWORD_COST",
 			Description: "password hashing cost (0=automatic)",
 			Default:     "0",
@@ -2522,6 +2702,11 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
+			Name:        "STORJ_CONSOLE_CONFIG_DEPOSIT_TOKEN",
+			Description: "token accepted for customer deposits: none, storj or usdc",
+			Default:     "none",
+		},
+		{
 			Name:        "STORJ_CONSOLE_CONFIG_BLOCK_EXPLORER_URL",
 			Description: "url of the transaction block explorer",
 			Default:     "https://etherscan.io/",
@@ -2554,6 +2739,11 @@ func satelliteapiConfig() []Option {
 		{
 			Name:        "STORJ_CONSOLE_CONFIG_UPGRADE_PAY_UPFRONT_AMOUNT",
 			Description: "amount (in cents) required to upgrade to a paid tier, use 0 to disable",
+			Default:     "500",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_LEGACY_UPGRADE_PAY_UPFRONT_AMOUNT",
+			Description: "a version of upgrade-pay-upfront-amount that applies to payments.legacy-pricing-user-agents, use 0 to disable",
 			Default:     "500",
 		},
 		{
@@ -2599,6 +2789,26 @@ func satelliteapiConfig() []Option {
 		{
 			Name:        "STORJ_CONSOLE_CONFIG_SATELLITE_MANAGED_ENCRYPTION_ENABLED",
 			Description: "indicates whether satellite managed encryption projects can be created.",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_ACCESS_CREATION_HTTP_API_ENABLED",
+			Description: "whether the access creation HTTP API is enabled.",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_ACCESS_CREATION_VIA_APIENABLED",
+			Description: "whether the UI should use the access creation HTTP API instead of wasm for satellite managed encryption projects.",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_BUCKET_CREATION_HTTP_API_ENABLED",
+			Description: "whether the bucket creation HTTP API is enabled",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_BUCKET_CREATION_VIA_APIENABLED",
+			Description: "whether the UI should use the bucket creation HTTP API",
 			Default:     "false",
 		},
 		{
@@ -2662,9 +2872,19 @@ func satelliteapiConfig() []Option {
 			Default:     "[]",
 		},
 		{
+			Name:        "STORJ_CONSOLE_CONFIG_TENANT_IDLIST",
+			Description: "list of all possible tenant IDs for users of this satellite",
+			Default:     "",
+		},
+		{
 			Name:        "STORJ_CONSOLE_CONFIG_COMPUTE_UI_ENABLED",
 			Description: "whether the compute UI is enabled",
 			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_EXTERNAL_COMPUTE_URL",
+			Description: "url of the external OpenStack compute application; when set, a sidebar link is shown",
+			Default:     "",
 		},
 		{
 			Name:        "STORJ_CONSOLE_CONFIG_SHOW_NEW_PRICING_TIERS",
@@ -2672,8 +2892,8 @@ func satelliteapiConfig() []Option {
 			Default:     "false",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_NEW_PRICING_START_DATE",
-			Description: "the date (YYYY-MM-DD) when new pricing tiers will be enabled",
+			Name:        "STORJ_CONSOLE_CONFIG_PREVIOUS_PRICING_UPDATE_DATE",
+			Description: "the date (YYYY-MM-DD) when the previous pricing update happened",
 			Default:     "2025-11-01",
 		},
 		{
@@ -2682,19 +2902,39 @@ func satelliteapiConfig() []Option {
 			Default:     "false",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_COLLECT_BILLING_INFO_ON_ONBOARDING",
-			Description: "whether to collect billing information during onboarding",
-			Default:     "false",
-		},
-		{
-			Name:        "STORJ_CONSOLE_CONFIG_REQUIRE_BILLING_ADDRESS",
-			Description: "whether to require billing address during account upgrades and package purchases",
-			Default:     "false",
-		},
-		{
 			Name:        "STORJ_CONSOLE_CONFIG_HIDE_UPLINK_BEHAVIOR",
 			Description: "whether to hide uplink behavior in the UI",
 			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_AUTH_MIGRATION_MODE_ENABLED",
+			Description: "whether auth migration mode is enabled, disabling password/email/MFA changes and new registrations",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_PROJECT_LIMIT_NOTIFICATIONS_ENABLED",
+			Description: "whether project limit email notification UI is enabled. Provided by satellite config.",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_PROJECT_INVITATIONS_ENABLED",
+			Description: "whether inviting users to projects is enabled",
+			Default:     "true",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_ACCOUNT_INFO_ENABLED_FIELDS",
+			Description: "list of fields enabled in the account info setup step; if empty, the step is skipped entirely",
+			Default:     "name,companyName,storageNeeds,haveSalesContact",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_OPT_IN_POPUP_ENABLED",
+			Description: "whether to show opt-in popup for pricing updates",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_NEW_PRICING_EFFECTIVE_DATE",
+			Description: "the date (RFC3339) when new pricing tiers will take effect",
+			Default:     "2026-07-01T00:00:00Z",
 		},
 		{
 			Name:        "STORJ_CONSOLE_CONFIG_LEGACY_PLACEMENTS",
@@ -2702,7 +2942,12 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_LEGACY_PLACEMENT_PRODUCT_MAPPING_FOR_MIGRATION_MAPPINGS",
+			Name:        "STORJ_CONSOLE_CONFIG_LEGACY_PLACEMENT_PRODUCT_MAPPINGS_FOR_MIGRATION_MAPPINGS",
+			Description: "",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_PARTNER_ADMIN_EMAIL_MAPPING_MAPPING",
 			Description: "",
 			Default:     "",
 		},
@@ -2712,142 +2957,147 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_WHITE_LABEL_VALUE",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_TENANT_ID",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_WHITE_LABEL_HOST_NAME_IDLOOKUP",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_HOST_NAME",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_TENANT_ID",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_EXTERNAL_ADDRESS",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_HOST_NAME",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_NAME",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_EXTERNAL_ADDRESS",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_LOGO_URLS",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_NAME",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_FAVICON_URLS",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_LOGO_URLS",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_COLORS",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_FAVICON_URLS",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_SUPPORT_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_COLORS",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_DOCS_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_SUPPORT_URL",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_HOMEPAGE_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_DOCS_URL",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_GET_IN_TOUCH_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_HOMEPAGE_URL",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_SOURCE_CODE_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_GET_IN_TOUCH_URL",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_SOCIAL_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_SOURCE_CODE_URL",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_BLOG_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_SOCIAL_URL",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_PRIVACY_POLICY_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_BLOG_URL",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_TERMS_OF_SERVICE_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_PRIVACY_POLICY_URL",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_TERMS_OF_USE_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_TERMS_OF_SERVICE_URL",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_GATEWAY_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_TERMS_OF_USE_URL",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_COMPANY_NAME",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_GATEWAY_URL",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_ADDRESS_LINE1",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_COMPANY_NAME",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_ADDRESS_LINE2",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_ADDRESS_LINE1",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_ADMIN_LOGS_EMAIL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_ADDRESS_LINE2",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_ADMIN_LOGS_WEBHOOK_URL",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_SMTP_SERVER_ADDRESS",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_SMTP_SERVER_ADDRESS",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_SMTP_FROM",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_SMTP_FROM",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_SMTP_AUTH_TYPE",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_SMTP_AUTH_TYPE",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_SMTP_LOGIN",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_SMTP_LOGIN",
 			Description: "",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_WHITE_LABEL_CONFIG_SMTP_PASSWORD",
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_SMTP_PASSWORD",
+			Description: "",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_SINGLE_WHITE_LABEL_FREE_TRIALS_ENABLED",
 			Description: "",
 			Default:     "",
 		},
@@ -2874,6 +3124,21 @@ func satelliteapiConfig() []Option {
 		{
 			Name:        "STORJ_CONSOLE_CONFIG_PLACEMENT_ALLOWED_PLACEMENT_IDS_FOR_NEW_PROJECTS",
 			Description: "list of placement IDs that are allowed for new projects, e.g.[0, 10]",
+			Default:     "[]",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_PLACEMENT_NEW_PROJECT_TIER_LOCK_ENABLED",
+			Description: "whether tier selection is locked to project creation time for new projects",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_PLACEMENT_LEGACY_SELF_SERVE_DETAILS",
+			Description: "a version of placement.self-serve-details shown to users matched by payments.legacy-pricing-user-agents who signed up before console.new-pricing-effective-date",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_PLACEMENT_LEGACY_ALLOWED_PLACEMENT_IDS_FOR_NEW_PROJECTS",
+			Description: "list of placement IDs allowed for new projects of users matched by payments.legacy-pricing-user-agents who signed up before console.new-pricing-effective-date, e.g.[0, 10]",
 			Default:     "[]",
 		},
 		{
@@ -2987,6 +3252,21 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
+			Name:        "STORJ_CONSOLE_CONFIG_CAPTCHA_LOGIN_TURNSTILE_ENABLED",
+			Description: "whether or not captcha is enabled",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_CAPTCHA_LOGIN_TURNSTILE_SITE_KEY",
+			Description: "captcha site key",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_CAPTCHA_LOGIN_TURNSTILE_SECRET_KEY",
+			Description: "captcha secret key",
+			Default:     "",
+		},
+		{
 			Name:        "STORJ_CONSOLE_CONFIG_CAPTCHA_REGISTRATION_RECAPTCHA_ENABLED",
 			Description: "whether or not captcha is enabled",
 			Default:     "false",
@@ -3017,6 +3297,21 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
+			Name:        "STORJ_CONSOLE_CONFIG_CAPTCHA_REGISTRATION_TURNSTILE_ENABLED",
+			Description: "whether or not captcha is enabled",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_CAPTCHA_REGISTRATION_TURNSTILE_SITE_KEY",
+			Description: "captcha site key",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_CAPTCHA_REGISTRATION_TURNSTILE_SECRET_KEY",
+			Description: "captcha secret key",
+			Default:     "",
+		},
+		{
 			Name:        "STORJ_CONSOLE_CONFIG_SESSION_INACTIVITY_TIMER_ENABLED",
 			Description: "indicates if session can be timed out due inactivity",
 			Default:     "true",
@@ -3039,12 +3334,12 @@ func satelliteapiConfig() []Option {
 		{
 			Name:        "STORJ_CONSOLE_CONFIG_ACCOUNT_FREEZE_BILLING_WARN_GRACE_PERIOD",
 			Description: "How long to wait between a billing warning event and billing freezing an account.",
-			Default:     "360h",
+			Default:     "240h",
 		},
 		{
 			Name:        "STORJ_CONSOLE_CONFIG_ACCOUNT_FREEZE_BILLING_FREEZE_GRACE_PERIOD",
 			Description: "How long to wait between a billing freeze event and setting pending deletion account status.",
-			Default:     "1440h",
+			Default:     "480h",
 		},
 		{
 			Name:        "STORJ_CONSOLE_CONFIG_ACCOUNT_FREEZE_TRIAL_EXPIRATION_FREEZE_GRACE_PERIOD",
@@ -3055,6 +3350,21 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_CONSOLE_CONFIG_ACCOUNT_FREEZE_TRIAL_EXPIRATION_RATE_LIMITS",
 			Description: "Specifies the rate and burst limit for 'head', list' and 'delete' operations when a trial account has expired.",
 			Default:     "20",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_ACCOUNT_FREEZE_OPT_OUT_FREEZE_DATE",
+			Description: "The date (RFC3339) on or after which non-OptedIn users are opt-out frozen. Leave empty to disable",
+			Default:     "2026-07-31T00:00:00Z",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_ACCOUNT_FREEZE_OPT_OUT_FREEZE_GRACE_PERIOD",
+			Description: "How long to wait between an opt-out freeze event and setting pending deletion account status.",
+			Default:     "1080h",
+		},
+		{
+			Name:        "STORJ_CONSOLE_CONFIG_ACCOUNT_FREEZE_INACTIVITY_GRACE_PERIOD",
+			Description: "How long to wait between an inactivity warning event and freezing the account.",
+			Default:     "720h",
 		},
 		{
 			Name:        "STORJ_CONSOLE_CONFIG_ANNOUNCEMENT_ENABLED",
@@ -3080,6 +3390,11 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_ENTITLEMENTS_ENABLED",
 			Description: "indicates whether the entitlements service is enabled",
 			Default:     "false",
+		},
+		{
+			Name:        "STORJ_ENTITLEMENTS_FREE_OMLICENSE_COUNT",
+			Description: "the number of free OM licenses to provide to users",
+			Default:     "2",
 		},
 		{
 			Name:        "STORJ_VALDI_SATELLITE_EMAIL",
@@ -3188,7 +3503,12 @@ func satelliteapiConfig() []Option {
 		},
 		{
 			Name:        "STORJ_PENDING_DELETE_CLEANUP_PROJECT_BUFFER_TIME",
-			Description: "how long after the resource is marked for deletion should we wait before deleting data",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets without object lock enabled",
+			Default:     "0h",
+		},
+		{
+			Name:        "STORJ_PENDING_DELETE_CLEANUP_PROJECT_LOCK_BUFFER_TIME",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets with object lock enabled",
 			Default:     "720h",
 		},
 		{
@@ -3198,7 +3518,12 @@ func satelliteapiConfig() []Option {
 		},
 		{
 			Name:        "STORJ_PENDING_DELETE_CLEANUP_USER_BUFFER_TIME",
-			Description: "how long after the resource is marked for deletion should we wait before deleting data",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets without object lock enabled",
+			Default:     "0h",
+		},
+		{
+			Name:        "STORJ_PENDING_DELETE_CLEANUP_USER_LOCK_BUFFER_TIME",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets with object lock enabled",
 			Default:     "720h",
 		},
 		{
@@ -3208,7 +3533,12 @@ func satelliteapiConfig() []Option {
 		},
 		{
 			Name:        "STORJ_PENDING_DELETE_CLEANUP_VIOLATION_FREEZE_BUFFER_TIME",
-			Description: "how long after the resource is marked for deletion should we wait before deleting data",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets without object lock enabled",
+			Default:     "0h",
+		},
+		{
+			Name:        "STORJ_PENDING_DELETE_CLEANUP_VIOLATION_FREEZE_LOCK_BUFFER_TIME",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets with object lock enabled",
 			Default:     "720h",
 		},
 		{
@@ -3218,7 +3548,12 @@ func satelliteapiConfig() []Option {
 		},
 		{
 			Name:        "STORJ_PENDING_DELETE_CLEANUP_BILLING_FREEZE_BUFFER_TIME",
-			Description: "how long after the resource is marked for deletion should we wait before deleting data",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets without object lock enabled",
+			Default:     "0h",
+		},
+		{
+			Name:        "STORJ_PENDING_DELETE_CLEANUP_BILLING_FREEZE_LOCK_BUFFER_TIME",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets with object lock enabled",
 			Default:     "720h",
 		},
 		{
@@ -3228,7 +3563,27 @@ func satelliteapiConfig() []Option {
 		},
 		{
 			Name:        "STORJ_PENDING_DELETE_CLEANUP_TRIAL_FREEZE_BUFFER_TIME",
-			Description: "how long after the resource is marked for deletion should we wait before deleting data",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets without object lock enabled",
+			Default:     "0h",
+		},
+		{
+			Name:        "STORJ_PENDING_DELETE_CLEANUP_TRIAL_FREEZE_LOCK_BUFFER_TIME",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets with object lock enabled",
+			Default:     "720h",
+		},
+		{
+			Name:        "STORJ_PENDING_DELETE_CLEANUP_OPT_OUT_FREEZE_ENABLED",
+			Description: "whether data of this type of pending deletion resource should be deleted or not",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_PENDING_DELETE_CLEANUP_OPT_OUT_FREEZE_BUFFER_TIME",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets without object lock enabled",
+			Default:     "0h",
+		},
+		{
+			Name:        "STORJ_PENDING_DELETE_CLEANUP_OPT_OUT_FREEZE_LOCK_BUFFER_TIME",
+			Description: "how long after the resource is marked for deletion to wait before deleting data in buckets with object lock enabled",
 			Default:     "720h",
 		},
 		{
@@ -3358,12 +3713,12 @@ func satelliteapiConfig() []Option {
 		},
 		{
 			Name:        "STORJ_ACCOUNT_FREEZE_ENABLED",
-			Description: "whether to run this chore.",
+			Description: "whether to run account freeze chores.",
 			Default:     "false",
 		},
 		{
 			Name:        "STORJ_ACCOUNT_FREEZE_INTERVAL",
-			Description: "How often to run this chore, which is how often unpaid invoices are checked.",
+			Description: "How often to run the account freeze chores.",
 			Default:     "24h",
 		},
 		{
@@ -3377,6 +3732,21 @@ func satelliteapiConfig() []Option {
 			Default:     "false",
 		},
 		{
+			Name:        "STORJ_ACCOUNT_FREEZE_OPT_OUT_FREEZE_BATCH_SIZE",
+			Description: "How many users to fetch at a time to opt-out freeze.",
+			Default:     "100",
+		},
+		{
+			Name:        "STORJ_ACCOUNT_FREEZE_OPT_OUT_FREEZE_OPTED_OUT_ONLY",
+			Description: "whether the opt-out freeze chore should only freeze users who explicitly opted out.",
+			Default:     "true",
+		},
+		{
+			Name:        "STORJ_ACCOUNT_FREEZE_UNATTEMPTED_INVOICE_THRESHOLD",
+			Description: "how long an invoice can be unattempted before it triggers the Large-Invoice-Unpaid event",
+			Default:     "24h",
+		},
+		{
 			Name:        "STORJ_ACCOUNT_FREEZE_EMAILS_ENABLED",
 			Description: "whether to freeze event emails from this chore",
 			Default:     "false",
@@ -3384,12 +3754,22 @@ func satelliteapiConfig() []Option {
 		{
 			Name:        "STORJ_ACCOUNT_FREEZE_BILLING_WARNING_EMAIL_INTERVALS",
 			Description: "how long to wait after a warning event to send reminder emails. E.g.: 1h,2h,3h will mean an email is sent 1h after the event, 2h after the event and 3h after the event",
-			Default:     "240h,336h",
+			Default:     "72h,168h",
 		},
 		{
 			Name:        "STORJ_ACCOUNT_FREEZE_BILLING_FREEZE_EMAIL_INTERVALS",
 			Description: "how long to wait after a freeze event to send reminder emails. E.g.: 1h,2h,3h will mean an email is sent 1h after the event, 2h after the event and 3h after the event",
-			Default:     "720h,1200h,1416h",
+			Default:     "168h,336h,432h",
+		},
+		{
+			Name:        "STORJ_ACCOUNT_FREEZE_INACTIVITY_SUSPEND_ENABLED",
+			Description: "whether to enable inactivity-based account suspension.",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_ACCOUNT_FREEZE_INACTIVITY_CONSECUTIVE_ZERO_CYCLES",
+			Description: "number of consecutive zero-usage billing cycles before issuing an inactivity warning.",
+			Default:     "3",
 		},
 		{
 			Name:        "STORJ_VERSION_CLIENT_CONFIG_SERVER_ADDRESS",
@@ -3562,16 +3942,6 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_ANALYTICS_HUB_SPOT_CUNO_FSBETA_FORM_URL",
-			Description: "the hubspot form URL for cunoFS beta",
-			Default:     "",
-		},
-		{
-			Name:        "STORJ_ANALYTICS_HUB_SPOT_OBJECT_MOUNT_CONSULTATION_FORM_URL",
-			Description: "the hubspot form URL for requesting object mount consultation",
-			Default:     "",
-		},
-		{
 			Name:        "STORJ_ANALYTICS_HUB_SPOT_LIFE_CYCLE_STAGE",
 			Description: "the hubspot lifecycle stage for new accounts",
 			Default:     "",
@@ -3590,21 +3960,6 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_ANALYTICS_HUB_SPOT_WEBHOOK_REQUEST_LIFETIME",
 			Description: "the lifetime of the webhook request",
 			Default:     "5m",
-		},
-		{
-			Name:        "STORJ_ANALYTICS_PLAUSIBLE_DOMAIN",
-			Description: "the domain set up on plausible for the satellite",
-			Default:     "",
-		},
-		{
-			Name:        "STORJ_ANALYTICS_PLAUSIBLE_API_URL",
-			Description: "the url of the plausible API",
-			Default:     "",
-		},
-		{
-			Name:        "STORJ_ANALYTICS_PLAUSIBLE_DEFAULT_TIMEOUT",
-			Description: "the default timeout for the plausible http client",
-			Default:     "10s",
 		},
 		{
 			Name:        "STORJ_PIECE_TRACKER_USE_RANGED_LOOP",
@@ -3662,6 +4017,31 @@ func satelliteapiConfig() []Option {
 			Default:     "",
 		},
 		{
+			Name:        "STORJ_SSO_GENERAL_PROVIDERS_VALUES",
+			Description: "",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_SSO_PRIMARY_AUTH_PROVIDER",
+			Description: "name of the SSO provider used as the primary auth (replaces login page). Must exist in general-providers and oidc-provider-infos.",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_SSO_ACCOUNT_URL",
+			Description: "account management URL for the primary auth provider.",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_SSO_GENERAL_LINK_VERIFICATION_ENABLED",
+			Description: "require satellite email verification before linking existing users via general SSO.",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_SSO_ALLOW_UNVERIFIED_GENERAL_SSO",
+			Description: "allow users to link existing accounts via general SSO without verifying their email.",
+			Default:     "false",
+		},
+		{
 			Name:        "STORJ_SSO_MOCK_SSO",
 			Description: "whether to mock SSO for testing purposes. This should never be true in production.",
 			Default:     "false",
@@ -3670,6 +4050,56 @@ func satelliteapiConfig() []Option {
 			Name:        "STORJ_SSO_MOCK_EMAIL",
 			Description: "mock email for successful SSO auth for testing purposes.",
 			Default:     "",
+		},
+		{
+			Name:        "STORJ_SSO_WEBHOOK_ENABLED",
+			Description: "whether the primary auth provider's webhook endpoint is enabled.",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_SSO_WEBHOOK_USERNAME",
+			Description: "username for Basic Auth webhook validation.",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_SSO_WEBHOOK_PASSWORD",
+			Description: "password for Basic Auth webhook validation.",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_SSO_WEBHOOK_SIGNING_SECRET",
+			Description: "HMAC signing secret for webhook signature verification.",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_SSO_WEBHOOK_SIGNATURE_HEADER",
+			Description: "HTTP header name carrying the webhook signature JWT.",
+			Default:     "X-FusionAuth-Signature-JWT",
+		},
+		{
+			Name:        "STORJ_WEBHOOK_HTTPTIMEOUT",
+			Description: "timeout for webhook HTTP requests",
+			Default:     "10s",
+		},
+		{
+			Name:        "STORJ_WEBHOOK_CONCURRENCY",
+			Description: "maximum concurrent webhook sends",
+			Default:     "5",
+		},
+		{
+			Name:        "STORJ_WEBHOOK_MAX_RETRIES",
+			Description: "maximum additional attempts after initial webhook send failure",
+			Default:     "3",
+		},
+		{
+			Name:        "STORJ_WEBHOOK_RETRY_DELAY",
+			Description: "base delay between webhook retry attempts; doubles each retry up to MaxRetryDelay",
+			Default:     "1s",
+		},
+		{
+			Name:        "STORJ_WEBHOOK_MAX_RETRY_DELAY",
+			Description: "maximum delay between webhook retry attempts",
+			Default:     "30s",
 		},
 		{
 			Name:        "STORJ_HEALTH_CHECK_ENABLED",

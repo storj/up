@@ -187,16 +187,6 @@ func linksharingConfig() []Option {
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_HANDLER_CLIENT_TRUSTED_IPS_LIST",
-			Description: "",
-			Default:     "",
-		},
-		{
-			Name:        "STORJ_HANDLER_USE_CLIENT_IPHEADERS",
-			Description: "",
-			Default:     "",
-		},
-		{
 			Name:        "STORJ_HANDLER_STANDARD_RENDERS_CONTENT",
 			Description: "",
 			Default:     "",

@@ -87,6 +87,11 @@ func storagenodeConfig() []Option {
 			Default:     "true",
 		},
 		{
+			Name:        "STORJ_SERVER_NOISE_CIPHER",
+			Description: "noise cipher to advertise: auto (aes when the cpu supports it, otherwise chacha), aes or chacha",
+			Default:     "auto",
+		},
+		{
 			Name:        "STORJ_DEBUG_ADDR",
 			Description: "address to listen on for debug endpoints",
 			Default:     "127.0.0.1:0",
@@ -192,6 +197,11 @@ func storagenodeConfig() []Option {
 			Default:     "",
 		},
 		{
+			Name:        "STORJ_HASHSTORE_SPACE_USAGE_CACHE_TTL",
+			Description: "how long to cache hashstore space usage; 0 disables caching",
+			Default:     "1s",
+		},
+		{
 			Name:        "STORJ_HASHSTORE_STORE_FLUSH_SEMAPHORE",
 			Description: "controls the number of concurrent flushes to log files",
 			Default:     "0",
@@ -214,6 +224,26 @@ func storagenodeConfig() []Option {
 		{
 			Name:        "STORJ_HASHSTORE_STORE_SKIP_LOG_CHECK",
 			Description: "if set, skips checking log file integrity on startup",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_HASHSTORE_STORE_PREALLOC_ALIGNMENT",
+			Description: "alignment to use for preallocating log files. 0 means no special alignment",
+			Default:     "67108864",
+		},
+		{
+			Name:        "STORJ_HASHSTORE_STORE_REQUIRE_SETUP",
+			Description: "if set, requires that the store has been setup before use",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_HASHSTORE_STORE_IGNORE_REWRITTEN_INDEX",
+			Description: "if set, the store pretends to not find values in the rewritten index during compaction",
+			Default:     "false",
+		},
+		{
+			Name:        "STORJ_HASHSTORE_STORE_DISABLE_COPY_FILE_RANGE",
+			Description: "if set, disables copy_file_range for log rewrites",
 			Default:     "false",
 		},
 		{
@@ -467,6 +497,11 @@ func storagenodeConfig() []Option {
 			Default:     "$CONFDIR/orders",
 		},
 		{
+			Name:        "STORJ_STORAGE2_EXISTS_CHECK_WORKERS",
+			Description: "how many workers to use to check if satellite pieces exist",
+			Default:     "5",
+		},
+		{
 			Name:        "STORJ_STORAGE2_DELETE_WORKERS",
 			Description: "how many piece delete workers (unused)",
 			Default:     "1",
@@ -475,11 +510,6 @@ func storagenodeConfig() []Option {
 			Name:        "STORJ_STORAGE2_DELETE_QUEUE_SIZE",
 			Description: "size of the piece delete queue (unused)",
 			Default:     "10000",
-		},
-		{
-			Name:        "STORJ_STORAGE2_EXISTS_CHECK_WORKERS",
-			Description: "how many workers to use to check if satellite pieces exists (unused)",
-			Default:     "5",
 		},
 		{
 			Name:        "STORJ_STORAGE2_RETAIN_TIME_BUFFER",
@@ -522,8 +552,13 @@ func storagenodeConfig() []Option {
 			Default:     "true",
 		},
 		{
+			Name:        "STORJ_STORAGE2MIGRATION_CLEANUP_EMPTY_DIRS",
+			Description: "whether to clean up empty directories after piece migration",
+			Default:     "true",
+		},
+		{
 			Name:        "STORJ_STORAGE2MIGRATION_SUPPRESS_CENTRAL_MIGRATION",
-			Description: "if true, whether to suppress central control of migration initiation",
+			Description: "deprecated, has no effect",
 			Default:     "false",
 		},
 		{

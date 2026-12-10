@@ -12,6 +12,11 @@ func authserviceConfig() []Option {
 			Default:     "",
 		},
 		{
+			Name:        "STORJ_HOST_ENDPOINTS",
+			Description: "comma separated list of hostname=endpoint pairs; HTTP requests to hostname return endpoint instead of --endpoint (e.g. auth.example.com=https://gateway.example.com)",
+			Default:     "",
+		},
+		{
 			Name:        "STORJ_AUTH_TOKEN",
 			Description: "auth security token(s) to validate requests",
 			Default:     "",
@@ -52,6 +57,16 @@ func authserviceConfig() []Option {
 			Default:     "false",
 		},
 		{
+			Name:        "STORJ_SQLMIGRATION_CONCURRENCY",
+			Description: "number of parallel key-range workers for the sqlmigration backend's backfill",
+			Default:     "16",
+		},
+		{
+			Name:        "STORJ_SQLMIGRATION_BATCH_SIZE",
+			Description: "rows per bulk-copy batch during the sqlmigration backend's backfill",
+			Default:     "5000",
+		},
+		{
 			Name:        "STORJ_LISTEN_ADDR",
 			Description: "public HTTP address to listen on",
 			Default:     ":20000",
@@ -89,6 +104,11 @@ func authserviceConfig() []Option {
 		{
 			Name:        "STORJ_PUBLIC_URL",
 			Description: "comma separated list of public urls for the server TLS certificates (e.g. https://auth.example.com,https://auth.us1.example.com)",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_OPTIONAL_PUBLIC_URL",
+			Description: "comma separated list of optional public urls for the server TLS certificates, certificate errors are not fatal",
 			Default:     "",
 		},
 		{
@@ -147,6 +167,31 @@ func authserviceConfig() []Option {
 			Default:     "",
 		},
 		{
+			Name:        "STORJ_CERT_MAGIC_STORAGE_PROVIDER",
+			Description: "cert storage backend: gcs or s3",
+			Default:     "gcs",
+		},
+		{
+			Name:        "STORJ_CERT_MAGIC_AWSREGION",
+			Description: "AWS region for S3 cert storage (used when storage-provider is s3)",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_CERT_MAGIC_AWSACCESS_KEY_ID",
+			Description: "AWS access key ID (optional; falls back to the default credential chain)",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_CERT_MAGIC_AWSSECRET_ACCESS_KEY",
+			Description: "AWS secret access key (optional; falls back to the default credential chain)",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_CERT_MAGIC_AWSENDPOINT",
+			Description: "custom S3 endpoint (optional; for S3-compatible services)",
+			Default:     "",
+		},
+		{
 			Name:        "STORJ_NODE_FIRST_START",
 			Description: "allow start with empty storage",
 			Default:     "",
@@ -172,19 +217,64 @@ func authserviceConfig() []Option {
 			Default:     "100ms",
 		},
 		{
-			Name:        "STORJ_SPANNER_DATABASE_NAME",
-			Description: "name of Cloud Spanner database in the form projects/PROJECT_ID/instances/INSTANCE_ID/databases/DATABASE_ID",
+			Name:        "STORJ_SQL_URL",
+			Description: "PostgreSQL connection URL for the sqlauth backend",
 			Default:     "",
 		},
 		{
-			Name:        "STORJ_SPANNER_CREDENTIALS_FILENAME",
-			Description: "credentials file with access to Cloud Spanner database",
-			Default:     "",
-		},
-		{
-			Name:        "STORJ_SPANNER_ADDRESS",
+			Name:        "STORJ_SQL_APPLICATION_NAME",
 			Description: "",
 			Default:     "",
+		},
+		{
+			Name:        "STORJ_SQL_MAX_OPEN_CONNS",
+			Description: "maximum number of open connections",
+			Default:     "25",
+		},
+		{
+			Name:        "STORJ_SQL_MAX_IDLE_CONNS",
+			Description: "maximum number of idle connections",
+			Default:     "25",
+		},
+		{
+			Name:        "STORJ_SQL_CONN_MAX_LIFETIME",
+			Description: "maximum lifetime of a connection (recycles after RDS failover)",
+			Default:     "30m",
+		},
+		{
+			Name:        "STORJ_SQL_CONN_MAX_IDLE_TIME",
+			Description: "maximum time a connection may sit idle before it is closed (0 disables)",
+			Default:     "0",
+		},
+		{
+			Name:        "STORJ_SQLMIGRATION_DESTINATION_URL",
+			Description: "PostgreSQL connection URL for the sqlauth backend",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_SQLMIGRATION_DESTINATION_APPLICATION_NAME",
+			Description: "",
+			Default:     "",
+		},
+		{
+			Name:        "STORJ_SQLMIGRATION_DESTINATION_MAX_OPEN_CONNS",
+			Description: "maximum number of open connections",
+			Default:     "25",
+		},
+		{
+			Name:        "STORJ_SQLMIGRATION_DESTINATION_MAX_IDLE_CONNS",
+			Description: "maximum number of idle connections",
+			Default:     "25",
+		},
+		{
+			Name:        "STORJ_SQLMIGRATION_DESTINATION_CONN_MAX_LIFETIME",
+			Description: "maximum lifetime of a connection (recycles after RDS failover)",
+			Default:     "30m",
+		},
+		{
+			Name:        "STORJ_SQLMIGRATION_DESTINATION_CONN_MAX_IDLE_TIME",
+			Description: "maximum time a connection may sit idle before it is closed (0 disables)",
+			Default:     "0",
 		},
    }
 }
